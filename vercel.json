@@ -6,16 +6,15 @@
       "use": "@vercel/node"
     },
     {
-      "src": "*.html",
+      "src": "index.html",
       "use": "@vercel/static"
     },
     {
-      "src": "*.css",
+      "src": "style.css",
       "use": "@vercel/static"
     },
     {
-      "src": "*.js",
-      "exclude": "server.js",
+      "src": "app.js",
       "use": "@vercel/static"
     }
   ],

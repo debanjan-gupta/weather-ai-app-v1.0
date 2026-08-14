@@ -1,9 +1,9 @@
 const express = require('express');
 const cors = require('cors');
-require('dotenv').config(); // This secretly loads the keys from your .env file
+require('dotenv').config();
 
 const app = express();
-app.use(cors()); // Allows your frontend to connect
+app.use(cors()); // Allows frontend to connect
 app.use(express.json()); // Allows the server to read JSON data
 app.use(express.static(__dirname));
 

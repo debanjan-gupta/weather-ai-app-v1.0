@@ -1,7 +1,5 @@
-// Add this at the top to keep track of our Chart instance
 let weatherChart = null;
 
-// Grab our HTML elements (Updated to match the new HTML IDs)
 const input = document.getElementById('cityInput');
 const suggestionsBox = document.getElementById('autocomplete-list');
 const weatherBox = document.getElementById('weatherBox');
@@ -60,7 +58,7 @@ async function fetchWeather(lat, lon, cityName) {
             <p><strong>Humidity:</strong> ${humidity}% | <strong>Wind:</strong> ${windSpeed} m/s</p>
         `;
         
-        // 2. Fetch and draw the forecast graph (NEW)
+        // 2. Fetch and draw the forecast graph
         getForecast(cityName);
 
         // 3. Trigger the AI Image for the RIGHT
@@ -142,7 +140,7 @@ function renderChart(labels, temps) {
                 backgroundColor: 'rgba(118, 75, 162, 0.2)',
                 borderWidth: 2,
                 fill: true,
-                tension: 0.4 // Makes the line smoothly curved
+                tension: 0.4
             }]
         },
         options: { 

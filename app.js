@@ -14,18 +14,21 @@ input.addEventListener('input', async (event) => {
         return;
     }
     
-    // We ask OUR server for the cities
-    const response = await fetch(`http://localhost:3000/api/cities?query=${query}`);
-    const cities = await response.json();
-    
-    suggestionsBox.innerHTML = '';
-    
-    cities.forEach(city => {
-        const div = document.createElement('div');
-        div.innerText = `${city.name}, ${city.country}`;
-        div.onclick = () => fetchWeather(city.lat, city.lon, city.name);
-        suggestionsBox.appendChild(div); 
-    });
+    try {
+        const response = await fetch(`/api/cities?query=${query}`);
+        const cities = await response.json();
+        
+        suggestionsBox.innerHTML = '';
+        
+        cities.forEach(city => {
+            const div = document.createElement('div');
+            div.innerText = `${city.name}, ${city.country}`;
+            div.onclick = () => fetchWeather(city.lat, city.lon, city.name);
+            suggestionsBox.appendChild(div); 
+        });
+    } catch (error) {
+        console.error("Autocomplete error:", error);
+    }
 });
 
 // --- 2. FETCH THE WEATHER ---
@@ -41,8 +44,7 @@ async function fetchWeather(lat, lon, cityName) {
     aiBox.innerHTML = ''; 
     
     try {
-        // Fetch current weather using lat/lon
-        const response = await fetch(`http://localhost:3000/api/weather?lat=${lat}&lon=${lon}`);
+        const response = await fetch(`/api/weather?lat=${lat}&lon=${lon}`);
         const weatherData = await response.json();
         
         const temp = weatherData.main.temp;
@@ -50,7 +52,6 @@ async function fetchWeather(lat, lon, cityName) {
         const humidity = weatherData.main.humidity;
         const windSpeed = weatherData.wind.speed;
         
-        // 1. Render detailed weather on the LEFT
         weatherBox.innerHTML = `
             <h2>${cityName}</h2>
             <h1>${temp}°C</h1>
@@ -58,10 +59,10 @@ async function fetchWeather(lat, lon, cityName) {
             <p><strong>Humidity:</strong> ${humidity}% | <strong>Wind:</strong> ${windSpeed} m/s</p>
         `;
         
-        // 2. Fetch and draw the forecast graph
+        // Fetch and draw forecast graph
         getForecast(cityName);
 
-        // 3. Trigger the AI Image for the RIGHT
+        // Trigger AI Outfit Image on the RIGHT
         getAiAdvice(cityName, temp, condition);
         
     } catch (error) {
@@ -75,7 +76,7 @@ async function getAiAdvice(city, temp, condition) {
     aiBox.innerHTML = '<p>🎨 AI is generating your outfit recommendation...</p>';
     
     try {
-        const aiResponse = await fetch('http://localhost:3000/api/advice', {
+        const aiResponse = await fetch('/api/advice', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ city: city, temp: temp, condition: condition })
@@ -84,7 +85,6 @@ async function getAiAdvice(city, temp, condition) {
         const aiData = await aiResponse.json();
         
         if (aiData.image) {
-            // Render an image tag on your dashboard!
             aiBox.innerHTML = `
                 <p style="margin-bottom: 10px; font-weight: bold; font-size: 1.2rem;">AI Outfit Inspiration:</p>
                 <img src="${aiData.image}" alt="AI Outfit Recommendation" />
@@ -97,10 +97,10 @@ async function getAiAdvice(city, temp, condition) {
     }
 }
 
-// --- 4. NEW: FETCH AND RENDER FORECAST CHART ---
+// --- 4. FETCH AND RENDER FORECAST CHART ---
 async function getForecast(city) {
     try {
-        const response = await fetch('http://localhost:3000/api/forecast', {
+        const response = await fetch('/api/forecast', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ city: city })
@@ -124,7 +124,6 @@ async function getForecast(city) {
 function renderChart(labels, temps) {
     const ctx = document.getElementById('forecastChart').getContext('2d');
     
-    // Destroy the old chart if a user searches a new city
     if (weatherChart) {
         weatherChart.destroy();
     }
